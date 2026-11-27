@@ -13,8 +13,12 @@ def detect_vendors(text):
     return [v for v, keys in C.KEY_VENDORS.items() if any(k in t for k in keys)]
 
 
+PO_ABBR = re.compile(r"(?<![А-Яа-яЁёA-Za-z])ПО(?![А-Яа-яЁёA-Za-z])")  # «ПО» только заглавными, не предлог «по»
+
+
 def is_software(text):
-    import re
+    if PO_ABBR.search(text or ""):
+        text = text + " программное обеспечение"
     t = " " + text.lower() + " "
     if any(re.search(r"(?<![а-яa-z])" + re.escape(w), t) for w in C.EXCLUDE_WORDS):
         return False
@@ -48,7 +52,8 @@ def qualify(rec, today=None):
     title = " " + (rec.get("title") or "").lower()
     if any(re.search(r"(?<![а-яa-z])" + re.escape(w), title) for w in C.TITLE_EXCLUDE_WORDS):
         reasons.append("не ПО")
-    elif (rec.get("llm_is_software") is False) if rec.get("llm") else not is_software(text):
+    elif (rec.get("llm_is_software") is False) if rec.get("llm") else not is_software(
+            " ".join(str(x) for x in (rec.get("title"), rec.get("items_text"), rec.get("tz_summary")) if x)):
         reasons.append("не ПО")
     if nmc is not None and nmc > C.MAX_NMC:
         reasons.append("сумма > 1 млн" + (" (оценка по каталогу)" if rec.get("nmc_estimated") else ""))
@@ -109,7 +114,8 @@ def qualify(rec, today=None):
 
     if reasons:
         rec["fit"] = "Не подходит"
-    elif nmc and dl is not None and pay.strip() and not extra:
+    elif dl is not None and pay.strip() and not extra and (rec.get("items") or vend):
+        # НМЦ на Bidzaar обычно скрыта — не требуем её; цены в КП берутся с store.softline.ru, нет цены — поле пустое
         rec["fit"] = "100%"
     else:
         rec["fit"] = "Частично"
