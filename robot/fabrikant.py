@@ -13,6 +13,7 @@ COMPETITIVE_TYPES = ("аукцион", "конкурс", "котиров")
 
 
 def _tokens(card):
+    card = re.sub(r"</?(?:mark|em|b|strong|i)\b[^>]*>", "", card)  # подсветка слов запроса режет заголовок
     txt = html.unescape(re.sub(r"<[^>]+>", "\n", card))
     return [t.strip() for t in txt.split("\n") if t.strip()]
 
@@ -30,13 +31,15 @@ def parse_card(card):
         return None
     joined = " | ".join(tok)
     ptype = tok[tok.index("№") - 1] if "№" in tok[1:] else tok[0]
-    title = tok[tok.index("Организатор") - 1]
+    org = tok.index("Организатор")
+    sec = max((i for i, t in enumerate(tok[:org]) if re.search(r"ФЗ|[Зз]акупки|оммерческ", t)), default=org - 2)
+    title = re.sub(r"\s+", " ", " ".join(tok[sec + 1:org])).strip() or tok[org - 1]
     links = [h for h in re.findall(r'href="([^"]+)"', card) if "/procedure/" in h and "search" not in h]
     pid = re.search(r"№ \| (\d+)", joined)
     oos = re.search(r"\b(\d{19}|\d{11})\b", joined)
     dl = re.search(r"Дата окончания при[её]ма заявок \| (\d{2})\.(\d{2})\.(\d{4})", joined)
-    price = re.search(r"(\d[\d  ]*) \| , \| (\d{2}) \| RUB", joined)
-    nmc = float(re.sub(r"\D", "", price.group(1)) + "." + price.group(2)) if price else None
+    price = re.search(r"(\d{1,3}(?:[ \u00a0]\d{3})*)(?:\s*\|?\s*,\s*\|?\s*(\d{2}))?\s*\|?\s*(?:RUB|₽|руб)", joined)
+    nmc = float(re.sub(r"\D", "", price.group(1)) + "." + (price.group(2) or "00")) if price else None
     status = next((t for t in tok if t in ("Прием заявок", "Приём заявок", "Не состоялась", "Завершена", "Отменена")), "")
     return {
         "platform": "Фабрикант", "purchase_id": (oos.group(1) if oos else (pid.group(1) if pid else "")),
