@@ -1,4 +1,5 @@
 """Квалификация и приоритизация закупок по критериям заказчика."""
+import re
 from datetime import date, datetime
 from . import config as C
 
@@ -44,7 +45,10 @@ def qualify(rec, today=None):
     if nmc is None and rec.get("store_sum"):
         nmc = rec["store_sum"]; rec["nmc_estimated"] = True
     reasons = []
-    if (rec.get("llm_is_software") is False) if rec.get("llm") else not is_software(text):
+    title = " " + (rec.get("title") or "").lower()
+    if any(re.search(r"(?<![а-яa-z])" + re.escape(w), title) for w in C.TITLE_EXCLUDE_WORDS):
+        reasons.append("не ПО")
+    elif (rec.get("llm_is_software") is False) if rec.get("llm") else not is_software(text):
         reasons.append("не ПО")
     if nmc is not None and nmc > C.MAX_NMC:
         reasons.append("сумма > 1 млн" + (" (оценка по каталогу)" if rec.get("nmc_estimated") else ""))
