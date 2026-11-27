@@ -1,5 +1,6 @@
 """Каталог store.softline.ru: поиск товара и точные цены по артикулам (familyFilteredProducts на странице семейства)."""
 import json, re, html
+from functools import lru_cache
 from difflib import SequenceMatcher
 from .http import get
 
@@ -8,7 +9,12 @@ BASE = "https://store.softline.ru"
 
 def search(query, limit=5):
     """Семейства товаров из поиска: [{name, brand, url, price_from}]"""
-    t = get(f"{BASE}/search/", params={"query": query}).text
+    return [dict(x) for x in _search(query.strip().lower()[:120], limit)]
+
+
+@lru_cache(maxsize=2000)
+def _search(query, limit):
+    t = get(f"{BASE}/search/", params={"query": query}, tries=2, timeout=15).text
     out = []
     for m in re.finditer(r'data-ecommerce="([^"]+)"(.*?)b-product-item__current-price[^>]*>(.*?)</', t, re.S):
         data = json.loads(html.unescape(m.group(1)))
@@ -19,7 +25,7 @@ def search(query, limit=5):
                     "price_from": float(price) if price else None})
         if len(out) >= limit:
             break
-    return out
+    return tuple(tuple(sorted(o.items())) for o in out)
 
 
 def _json_array_after(text, key):
@@ -36,9 +42,14 @@ def _json_array_after(text, key):
     return []
 
 
+@lru_cache(maxsize=2000)
+def _family_page(url):
+    return get(url, tries=2, timeout=15).text
+
+
 def family_skus(url):
     """Все артикулы семейства: [{sku, name, price, vat, min_qty, max_qty, config}]"""
-    t = get(url).text
+    t = _family_page(url)
     return [{"sku": p["sku"], "name": p["name"], "price": float(p["priceWithDiscount"]) if p.get("priceWithDiscount") else None,
              "vat": p.get("vat"), "min_qty": p.get("minQuantity"), "max_qty": p.get("maxQuantity"),
              "config": p.get("shortConfiguration") or "", "url": url}
