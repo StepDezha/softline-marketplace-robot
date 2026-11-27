@@ -3,7 +3,7 @@
 import argparse, json, os, re, html, threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from . import bidzaar, store, db, llm
+from . import bidzaar, mosreg, store, db, llm
 from .extract import extract
 from .scoring import qualify
 from .kp import build_kp
@@ -33,10 +33,24 @@ def enrich_prices(r):
     r["all_items_found"] = bool(r.get("items")) and found == len(r["items"])
 
 
+def collect_all():
+    """Все площадки; упавшая площадка не останавливает прогон (резерв: остальные источники и история)."""
+    recs = []
+    sources = [("Bidzaar", bidzaar.collect)]
+    if os.environ.get("RU_PROXY"):
+        sources.append(("market.mosreg", mosreg.collect))
+    for name, fn in sources:
+        try:
+            recs += fn()
+        except Exception as e:
+            print(f"{name} недоступна, пропускаю: {e}", flush=True)
+    return recs
+
+
 def run(input_json=None, mail=True, today=None):
     today = today or date.today(); stamp = today.isoformat()
     out = os.path.join(OUT, stamp); os.makedirs(out, exist_ok=True)
-    recs = json.load(open(input_json, encoding="utf-8")) if input_json else bidzaar.collect()
+    recs = json.load(open(input_json, encoding="utf-8")) if input_json else collect_all()
     usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
     print(f"Найдено закупок: {len(recs)}. Разбираю условия и ищу цены...", flush=True)
     lock = threading.Lock(); done = [0]

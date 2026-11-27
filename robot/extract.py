@@ -31,7 +31,7 @@ def extract(rec):
     rec["kp_validity"] = m.group(1) if m else "не указан"
     d = re.search(r"не менее\s+(\d+)\s*(?:календарных\s+|рабочих\s+)?дн", rec["kp_validity"] or "", re.I)
     rec["kp_validity_days"] = int(d.group(1)) if d else None
-    rec["smb_only"] = bool(re.search(r"только\s+(?:для\s+)?(?:субъект\w*\s+)?мсп|субъект\w* малого и среднего", tl))
+    rec["smb_only"] = bool(rec.get("smb_only")) or bool(re.search(r"только\s+(?:для\s+)?(?:субъект\w*\s+)?мсп|субъект\w* малого и среднего", tl))
     rec["requirements"] = t
     extra = [w for w in ["паспорт", "устав", "статус официального партнер", "обеспечени", "сертификат", "опыт"] if w in tl]
     rec["extra_docs"] = ", ".join(extra)
