@@ -24,7 +24,10 @@ def _text(h):
 def detail(pid):
     mv = get(f"{BASE}/api/process/light/procedures/read/{pid}/main-view").json()
     ver = (mv.get("versionInformation") or {}).get("id")
-    pos = get(f"{BASE}/api/process/light/procedures/read/{pid}/versions/{ver}/positions").json() if ver else []
+    try:
+        pos = get(f"{BASE}/api/process/light/procedures/read/{pid}/versions/{ver}/positions").json() if ver else []
+    except Exception:
+        pos = []  # позиции закрыты для анонимного просмотра — разберём по описанию
     gi = mv.get("generalInformation", {}); par = mv.get("parameters", {})
     files = [f"{f.get('name')}.{f.get('extension')}" for f in gi.get("files") or []]
     nmc = sum((p.get("startPrice") or 0) * (p.get("count") or 1) for p in pos or []) or None
@@ -45,7 +48,11 @@ def collect(queries=QUERIES):
             if it["id"] in seen:
                 continue
             seen.add(it["id"])
-            d = detail(it["id"])
+            try:
+                d = detail(it["id"])
+            except Exception as e:
+                print("пропускаю закупку", it.get("number"), e)
+                continue
             d["customer"] = it.get("companyName")
             out.append(d)
     return out

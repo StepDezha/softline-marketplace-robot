@@ -10,6 +10,8 @@ def get(url, **kw):
             r = S.get(url, timeout=30, **kw)
             if r.status_code == 200:
                 return r
+            if 400 <= r.status_code < 500 and r.status_code != 429:
+                break  # нет доступа к странице — повторять бессмысленно
         except requests.RequestException:
             pass
         time.sleep(2 * (i + 1))
