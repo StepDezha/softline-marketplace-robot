@@ -20,8 +20,13 @@ def detect_vendors(text):
 PO_ABBR = re.compile(r"(?<![А-Яа-яЁёA-Za-z])ПО(?![А-Яа-яЁёA-Za-z])")  # «ПО» только заглавными, не предлог «по»
 
 
+def _caps(text):
+    letters = [c for c in text or "" if c.isalpha()]
+    return len(letters) > 10 and sum(c.isupper() for c in letters) / len(letters) > 0.6
+
+
 def is_software(text):
-    if PO_ABBR.search(text or ""):
+    if PO_ABBR.search(text or "") and not _caps(text):  # в заголовке капсом «ПО» = предлог «по»
         text = text + " программное обеспечение"
     t = " " + text.lower() + " "
     if any(re.search(r"(?<![а-яa-z])" + re.escape(w), t) for w in C.EXCLUDE_WORDS):
