@@ -7,6 +7,6 @@ function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.token !== TOKEN) return ContentService.createTextOutput('forbidden');
   const files = (d.attachments || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.b64), a.mime, a.name));
-  GmailApp.sendEmail(d.to, d.subject, 'Отчёт во вложении.', {htmlBody: d.html, attachments: files, name: 'Робот закупок ПО'});
+  MailApp.sendEmail(d.to, d.subject, 'Отчёт во вложении.', {htmlBody: d.html, attachments: files, name: 'Робот закупок ПО'});
   return ContentService.createTextOutput('ok');
 }
