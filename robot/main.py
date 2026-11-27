@@ -3,7 +3,7 @@
 import argparse, json, os, re, html, threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from . import bidzaar, mosreg, store, db, llm
+from . import bidzaar, mosreg, fabrikant, store, db, llm
 from .extract import extract
 from .scoring import qualify
 from .kp import build_kp
@@ -38,7 +38,7 @@ def collect_all():
     recs = []
     sources = [("Bidzaar", bidzaar.collect)]
     if os.environ.get("RU_PROXY"):
-        sources.append(("market.mosreg", mosreg.collect))
+        sources += [("market.mosreg", mosreg.collect), ("Фабрикант", fabrikant.collect)]
     for name, fn in sources:
         try:
             recs += fn()
