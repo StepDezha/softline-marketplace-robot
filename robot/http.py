@@ -1,0 +1,16 @@
+import requests, time
+UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
+      "Accept-Language": "ru-RU,ru;q=0.9"}
+S = requests.Session(); S.headers.update(UA)
+
+
+def get(url, **kw):
+    for i in range(3):
+        try:
+            r = S.get(url, timeout=30, **kw)
+            if r.status_code == 200:
+                return r
+        except requests.RequestException:
+            pass
+        time.sleep(2 * (i + 1))
+    raise RuntimeError(f"не удалось загрузить {url}")
