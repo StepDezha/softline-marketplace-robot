@@ -76,7 +76,7 @@ def run(input_json=None, mail=True, today=None):
     json.dump({"date": stamp, "procurements": len(recs), **usage}, open(os.path.join(out, "usage.json"), "w"))
     xlsx = write_xlsx(recs, os.path.join(out, f"Отчёт_закупки_{stamp}.xlsx"), stamp)
     csvp = write_csv(recs, os.path.join(out, f"закупки_{stamp}.csv"))
-    if mail and os.environ.get("SMTP_USER"):
+    if mail and (os.environ.get("SMTP_USER") or os.environ.get("MAIL_WEBHOOK")):
         from .mailer import send
         good = sorted([r for r in recs if r["fit"] != "Не подходит"], key=lambda r: -r["score"])
         rows = "".join(f"<tr><td>{r['score']}</td><td>{r['fit']}</td><td><a href='{r['url']}'>{html.escape(r['title'] or '')}</a></td>"
