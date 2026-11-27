@@ -1,0 +1,10 @@
+[
+ {"platform":"ТЕСТ","purchase_id":"T-001","customer":"ТЕСТОВЫЙ заказчик 1","title":"Поставка лицензий Kaspersky Endpoint Security для бизнеса","nmc":450000,"deadline":"2026-12-04","payment":"Предоплата 100%","contract":"по шаблону поставщика","has_tz":false,"smb_only":false,"requirements":"КП с ценой и сроком поставки",
+  "items":[{"sku":"KL4863RA","name":"Kaspersky Endpoint Security для бизнеса Стандартный, 50 узлов, 1 год","qty":1,"price":null}]},
+ {"platform":"ТЕСТ","purchase_id":"T-002","customer":"ТЕСТОВЫЙ заказчик 2","title":"Права использования ОС Astra Linux","nmc":1500000,"deadline":"2026-12-10","payment":"Постоплата 30 дней","has_tz":true,"smb_only":false,"requirements":"",
+  "items":[]},
+ {"platform":"ТЕСТ","purchase_id":"T-003","customer":"ТЕСТОВЫЙ заказчик 3","title":"Неисключительные права на КриптоПро CSP","nmc":120000,"deadline":"2026-11-28","payment":"Постоплата 10 дней","contract":"договор заказчика","has_tz":true,"smb_only":false,"requirements":"",
+  "items":[{"sku":"","name":"КриптоПро CSP 5.0 на одном сервере","qty":2,"price":null}]},
+ {"platform":"ТЕСТ","purchase_id":"T-004","customer":"ТЕСТОВЫЙ заказчик 4","title":"Картриджи для принтеров","nmc":80000,"deadline":"2026-12-05","payment":"Предоплата","has_tz":false,"smb_only":true,"requirements":"",
+  "items":[]}
+]
