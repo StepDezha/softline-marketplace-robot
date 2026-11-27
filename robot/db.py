@@ -20,7 +20,7 @@ def save(recs, run_date):
         first = c.execute("SELECT MIN(first_seen) FROM snapshots WHERE platform=? AND purchase_id=?",
                           (r["platform"], r["purchase_id"])).fetchone()[0] or run_date
         r["found_date"] = first
-        row = {k: r.get(k) for k in KEYS}
+        row = {k: r.get(k) for k in KEYS}; row["run_date"] = run_date
         c.execute("INSERT OR REPLACE INTO snapshots VALUES(?,?,?,?,?)",
                   (run_date, r["platform"], r["purchase_id"], first, json.dumps(row, ensure_ascii=False, default=str)))
     c.commit(); c.close()

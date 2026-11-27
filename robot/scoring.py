@@ -9,8 +9,12 @@ def _low(*parts):
 
 
 def detect_vendors(text):
-    t = text.lower()
-    return [v for v, keys in C.KEY_VENDORS.items() if any(k in t for k in keys)]
+    # ключ ищется с начала слова (АльфаСтрахование ≠ Астра); «$» в конце — целое слово (Астрахань ≠ Астра)
+    t = " " + text.lower()
+    def hit(k):
+        whole = k.endswith("$"); k = k.rstrip("$")
+        return re.search(r"(?<![а-яёa-z])" + re.escape(k) + (r"(?![а-яёa-z])" if whole else ""), t)
+    return [v for v, keys in C.KEY_VENDORS.items() if any(hit(k) for k in keys)]
 
 
 PO_ABBR = re.compile(r"(?<![А-Яа-яЁёA-Za-z])ПО(?![А-Яа-яЁёA-Za-z])")  # «ПО» только заглавными, не предлог «по»
@@ -41,7 +45,7 @@ def qualify(rec, today=None):
     rec["days_left"] = days_left(rec.get("deadline"), today)
     req = _low(rec.get("requirements"), " ".join(rec.get("files") or []))
     if rec.get("competitive") is None:
-        rec["competitive"] = any(w in req for w in C.COMPETITIVE_WORDS)
+        rec["competitive"] = any(w in req or w in text for w in C.COMPETITIVE_WORDS)
     extra = rec.get("llm_extra") if rec.get("llm") else [k for k, ws in C.EXTRA_REQ_WORDS.items() if any(w in req for w in ws)]
     rec["extra_req"] = ", ".join(extra)
 

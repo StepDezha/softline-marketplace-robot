@@ -23,7 +23,7 @@ td,th{border:1px solid #ccc;padding:4px 6px;vertical-align:top}tr.f100{backgroun
 <div class=kpi><div>Закупок: <b>{{rows|length}}</b></div><div>Подходят на 100%: <b>{{n100}}</b></div><div>Частично: <b>{{npart}}</b></div></div>
 <div class=wrap><table><tr>{% for h in headers %}<th>{{h}}</th>{% endfor %}</tr>
 {% for r in rows %}<tr class="{{'f100' if r.fit=='100%' else 'fpart' if r.fit=='Частично' else ''}}">{% for k in keys %}<td>
-{% if k=='url' and r[k] %}<a href="{{r[k]}}" target=_blank>открыть</a>{% elif k=='kp_file' and r[k] %}<a href="/kp/{{r.found_date}}/{{r[k]}}">КП</a>{% else %}{{r[k] if r[k] is not none else ''}}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+{% if k=='url' and r[k] %}<a href="{{r[k]}}" target=_blank>открыть</a>{% elif k=='kp_file' and r[k] %}<a href="/kp/{{r.run_date or r.found_date}}/{{r[k]}}">КП</a>{% elif r[k] is sameas true %}Да{% elif r[k] is sameas false %}Нет{% else %}{{r[k] if r[k] is not none else ''}}{% endif %}</td>{% endfor %}</tr>{% endfor %}
 </table></div><p style="font-size:12px;color:#666">Резерв: ежедневный Excel и CSV приходят на почту, файлы хранятся на сервере в папке out/ и в истории SQLite.</p>"""
 
 
