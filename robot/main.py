@@ -35,7 +35,9 @@ def run(input_json=None, mail=True, today=None):
     out = os.path.join(OUT, stamp); os.makedirs(out, exist_ok=True)
     recs = json.load(open(input_json, encoding="utf-8")) if input_json else bidzaar.collect()
     usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
-    for r in recs:
+    print(f"Найдено закупок: {len(recs)}. Разбираю условия и ищу цены...", flush=True)
+    for n, r in enumerate(recs, 1):
+        print(f"[{n}/{len(recs)}] {r.get('platform')} {r.get('purchase_id')}: {(r.get('title') or '')[:60]}", flush=True)
         extract(r)
         if llm.available() and "срок приёма КП истёк" not in qualify(dict(r), today)["reject_reason"]:
             try:
@@ -68,6 +70,8 @@ def run(input_json=None, mail=True, today=None):
                 f"<p>Полный отчёт и КП во вложении. Стенд: {os.environ.get('STAND_URL','')}</p>")
         kps = [os.path.join(out, r["kp_file"]) for r in recs if r.get("kp_file")]
         send(f"Закупки ПО: отчёт за {today:%d.%m.%Y}", body, [xlsx, csvp] + kps)
+    good = [r for r in recs if r["fit"] != "Не подходит"]
+    print(f"Готово: {len(recs)} закупок, подходят {len(good)}, КП: {sum(1 for r in recs if r.get('kp_file'))}. Отчёт: {xlsx}", flush=True)
     return recs
 
 

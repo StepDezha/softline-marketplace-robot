@@ -44,7 +44,9 @@ def detail(pid):
 def collect(queries=QUERIES):
     seen, out = set(), []
     for q in queries:
-        for it in _list(q):
+        items = _list(q)
+        print(f"Bidzaar «{q}»: {len(items)} закупок", flush=True)
+        for it in items:
             if it["id"] in seen:
                 continue
             seen.add(it["id"])
