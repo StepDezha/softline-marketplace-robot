@@ -20,6 +20,6 @@ WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload && systemctl enable --now softline-robot-web
 # Ежедневный прогон в 07:00 МСК (04:00 UTC)
-( crontab -l 2>/dev/null | grep -v 'robot.main' ; echo "0 4 * * * cd $DIR && set -a && . ./.env && set +a && .venv/bin/python -m robot.main >> $DIR/run.log 2>&1" ) | crontab -
+( crontab -l 2>/dev/null | grep -v 'robot.main' ; echo "0 4 * * * cd $DIR && git pull -q; set -a && . ./.env && set +a && .venv/bin/python -m robot.main >> $DIR/run.log 2>&1" ) | crontab -
 ufw allow 8080/tcp >/dev/null 2>&1 || true
 echo "Готово. Стенд: http://$(curl -s ifconfig.me):8080  Первый прогон: cd $DIR && set -a && . ./.env && set +a && .venv/bin/python -m robot.main --no-mail"
